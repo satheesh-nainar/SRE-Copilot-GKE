@@ -1,0 +1,112 @@
+# -------------------------------------------------------------------
+# Global
+# -------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.tmp
+*.bak
+*.log
+
+# Node / Yarn (if UI bits use npm/yarn for dashboards)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.env
+.envrc
+
+# Go
+bin/
+vendor/
+*.test
+coverage.out
+
+# -------------------------------------------------------------------
+# Helm / Kubernetes
+# -------------------------------------------------------------------
+# Helm build outputs
+*.tgz
+charts/
+tmpcharts/
+helm-release.yaml
+
+# Kubernetes local configs
+kubeconfig
+.kube/
+kubectl.kubeconfig
+
+# -------------------------------------------------------------------
+# IDE / Editor
+# -------------------------------------------------------------------
+.idea/
+.vscode/
+*.code-workspace
+*.iml
+*.sublime-*
+
+# -------------------------------------------------------------------
+# Build / CI Artifacts
+# -------------------------------------------------------------------
+dist/
+build/
+out/
+coverage/
+reports/
+*.coverprofile
+*.lcov
+*.html
+*.xml
+*.json
+
+# SBOM, Security scans
+sbom-*.spdx.json
+trivy-report*.json
+
+# Cosign/OCI
+cosign.key
+cosign.pub
+cosign.password
+cosign*.sig
+cosign*.att
+
+# -------------------------------------------------------------------
+# Project-specific
+# -------------------------------------------------------------------
+# Generated manifests from scripts/kubectl_ai_apply.sh
+manifests-diff.yaml
+manifests-preview.yaml
+
+# GitOps/Helm packaged charts
+deploy/helm/**/*.tgz
+
+# Local scripts output
+scripts/tmp/
+scripts/*.out
+scripts/*.err
+
+# -------------------------------------------------------------------
+# Documentation
+# -------------------------------------------------------------------
+# Don’t ignore Markdown/docs themselves, but ignore build artifacts
+docs/_build/
+docs/.cache/
+
+# -------------------------------------------------------------------
+# OS / Misc
+# -------------------------------------------------------------------
+ehthumbs.db
+Icon?
+desktop.ini
+

@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: security-sentinel-policies
+data:
+  allowed_exposures.yaml: |-
+{{ .Values.config.allowedExposures | indent 4 }}

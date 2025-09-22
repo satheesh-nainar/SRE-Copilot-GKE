@@ -1,0 +1,26 @@
+
+image:
+  repository: api-change-guardian
+  pullPolicy: IfNotPresent
+  tag: "dev"
+replicaCount: 1
+service:
+  type: ClusterIP
+  port: 8080
+config:
+  databaseUrl: ""
+  natsUrl: "nats://sre-copilot-nats:4222"
+  otlpEndpoint: ""
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+serviceAccount:
+  create: true
+  name: api-change-guardian
+rbac:
+  create: true
+  extraRules: [] 

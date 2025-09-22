@@ -1,0 +1,15 @@
+
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: perf-capacity-optimizer
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    matchLabels: { app: perf-capacity-optimizer }
+  namespaceSelector:
+    matchNames: [ "{{ .Release.Namespace }}" ]
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s

@@ -1,0 +1,9 @@
+
+fastapi==0.112.2
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+prometheus_client==0.20.0
+kubernetes==30.1.0
+google-cloud-container==2.50.0
+pyyaml==6.0.2
+pytz==2024.1

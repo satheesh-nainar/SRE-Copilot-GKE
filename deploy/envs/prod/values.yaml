@@ -1,0 +1,5 @@
+
+global:
+  image:
+    registry: asia-south1-docker.pkg.dev/YOUR-PROJECT/sre-copilot
+    tag: prod

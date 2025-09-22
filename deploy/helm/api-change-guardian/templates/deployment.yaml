@@ -1,0 +1,31 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sre-copilot-api-change-guardian
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: { app: api-change-guardian }
+  template:
+    metadata:
+      labels: { app: api-change-guardian }
+    spec:
+      serviceAccountName: {{ include "api-change-guardian.serviceAccountName" . }}
+      containers:
+        - name: api-change-guardian
+          image: "{{ .Values.global.image.registry }}/{{ .Values.image.repository }}:{{ default .Values.image.tag .Values.global.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef: { name: api-change-guardian-config }
+            - secretRef: { name: api-change-guardian-secrets }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

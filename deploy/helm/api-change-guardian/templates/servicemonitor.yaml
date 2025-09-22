@@ -1,0 +1,15 @@
+
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: api-change-guardian
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    matchLabels: { app: api-change-guardian }
+  namespaceSelector:
+    matchNames: [ "{{ .Release.Namespace }}" ]
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s

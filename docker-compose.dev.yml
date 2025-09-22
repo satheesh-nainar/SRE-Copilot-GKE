@@ -1,0 +1,30 @@
+
+version: "3.9"
+services:
+  nats:
+    image: nats:2.10
+    ports: ["4222:4222"]
+    command: ["-js"]
+  control-plane:
+    build:
+      context: ./services/control-plane
+    image: sre-copilot/control-plane:dev
+    environment:
+      - DATABASE_URL=sqlite:///./control_plane.db
+      - NATS_URL=nats://nats:4222
+      - GEMINI_BACKEND=GOOGLE
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+    ports: ["8000:8000"]
+    volumes:
+      - ./services/control-plane/app:/app/app
+    depends_on: [nats]
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+  llm-annotator:
+    image: sre-copilot/control-plane:dev
+    environment:
+      - DATABASE_URL=sqlite:///./control_plane.db
+      - NATS_URL=nats://nats:4222
+      - GEMINI_BACKEND=GOOGLE
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+    depends_on: [nats, control-plane]
+    command: python -m app.llm.subscriber

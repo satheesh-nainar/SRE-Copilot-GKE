@@ -1,0 +1,24 @@
+
+name: GitOps Diff
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  helm-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v4
+      - name: Install helm
+        uses: azure/setup-helm@v4
+      - name: Kubeconfig
+        run: |
+          mkdir -p $HOME/.kube
+          echo "${{ secrets.KUBECONFIG_B64 }}" | base64 -d > $HOME/.kube/config
+      - name: Render & diff
+        run: |
+          helm dependency update deploy/helm/sre-copilot
+          helm template sre-copilot deploy/helm/sre-copilot -f deploy/helm/sre-copilot/values.yaml > out.yaml
+          kubectl diff -f out.yaml || true

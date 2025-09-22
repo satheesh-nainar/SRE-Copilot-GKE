@@ -1,0 +1,82 @@
+
+global:
+  image:
+    registry: "local"
+    tag: "dev"
+  namespaces:
+    app: boutique
+    agents: agent-system
+
+kubePrometheusStack:
+  enabled: true
+  grafana:
+    enabled: true
+    defaultDashboardsEnabled: true
+    sidecar:
+      dashboards:
+        enabled: true
+        searchNamespace: ALL
+  prometheus:
+    prometheusSpec:
+      serviceMonitorSelectorNilUsesHelmValues: false
+
+postgres:
+  enabled: true
+  auth:
+    username: copilot
+    database: copilot
+    existingSecret: ""
+    password: copilot
+  primary:
+    persistence:
+      enabled: true
+      size: 10Gi
+
+nats:
+  enabled: true
+  nats:
+    image: nats:2.10
+
+control-plane:
+  image:
+    repository: control-plane
+  config:
+    databaseUrl: postgresql://copilot:copilot@sre-copilot-postgres-postgresql:5432/copilot
+    natsUrl: nats://sre-copilot-nats:4222
+    otlpEndpoint: ""
+  service:
+    type: ClusterIP
+  approvalGuard:
+    enabled: true
+
+api-change-guardian:
+  image:
+    repository: api-change-guardian
+  env:
+    NATS_URL: nats://sre-copilot-nats:4222
+    CONTROL_PLANE_URL: http://sre-copilot-control-plane.agent-system:8080
+  applyJob:
+    exampleEnabled: false
+
+perf-capacity-optimizer:
+  image:
+    repository: perf-capacity-optimizer
+  env:
+    PROM_URL: http://sre-copilot-kube-prometheus-stack-prometheus:9090
+    NATS_URL: nats://sre-copilot-nats:4222
+
+security-sentinel:
+  image:
+    repository: security-sentinel
+  env:
+    NATS_URL: nats://sre-copilot-nats:4222
+
+cluster-maintenance-concierge:
+  image:
+    repository: cluster-maintenance-concierge
+  env:
+    NATS_URL: nats://sre-copilot-nats:4222
+
+features:
+  admissionPolicy:
+    enabled: false

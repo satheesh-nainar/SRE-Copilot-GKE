@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: security-sentinel
+  labels: { app: security-sentinel }
+spec:
+  type: {{ .Values.service.type }}
+  selector: { app: security-sentinel }
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: 8080

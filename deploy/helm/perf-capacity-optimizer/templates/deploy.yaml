@@ -1,0 +1,103 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "perf-capacity-optimizer.fullname" . }}
+  labels: {{- include "perf-capacity-optimizer.labels" . | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "perf-capacity-optimizer.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments","statefulsets"]
+    verbs: ["get","list","watch","patch"]
+  - apiGroups: ["autoscaling","autoscaling.k8s.io"]
+    resources: ["horizontalpodautoscalers","verticalpodautoscalers"]
+    verbs: ["get","list","watch","patch","create","update"]
+  - apiGroups: [""]
+    resources: ["pods","persistentvolumeclaims"]
+    verbs: ["get","list","watch","patch","create"]
+  - apiGroups: ["networking.istio.io"]
+    resources: ["virtualservices"]
+    verbs: ["get","list","watch","patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "perf-capacity-optimizer.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "perf-capacity-optimizer.fullname" . }}
+roleRef:
+  kind: Role
+  name: {{ include "perf-capacity-optimizer.fullname" . }}
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "perf-capacity-optimizer.fullname" . }}
+  labels: {{- include "perf-capacity-optimizer.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {{- include "perf-capacity-optimizer.selectorLabels" . | nindent 8 }}
+  template:
+    metadata:
+      labels: {{- include "perf-capacity-optimizer.selectorLabels" . | nindent 12 }}
+    spec:
+      serviceAccountName: {{ include "perf-capacity-optimizer.fullname" . }}
+      containers:
+        - name: optimizer
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: PROMETHEUS_URL
+              value: "{{ .Values.env.PROMETHEUS_URL }}"
+            - name: PROMETHEUS_STEP
+              value: "{{ .Values.env.PROMETHEUS_STEP }}"
+            - name: NAMESPACES
+              value: "{{ .Values.env.NAMESPACES }}"
+            - name: TARGET_CPU_UTILIZATION
+              value: "{{ .Values.env.TARGET_CPU_UTILIZATION }}"
+            - name: MIN_REPLICAS
+              value: "{{ .Values.env.MIN_REPLICAS }}"
+            - name: MAX_REPLICAS_DEFAULT
+              value: "{{ .Values.env.MAX_REPLICAS_DEFAULT }}"
+          resources: {{- toYaml .Values.resources | nindent 16 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "perf-capacity-optimizer.fullname" . }}
+  labels: {{- include "perf-capacity-optimizer.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  selector: {{- include "perf-capacity-optimizer.selectorLabels" . | nindent 8 }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: 8080
+{{- if .Values.serviceMonitor.enabled }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "perf-capacity-optimizer.fullname" . }}
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels: {{- include "perf-capacity-optimizer.selectorLabels" . | nindent 8 }}
+  endpoints:
+    - port: http
+      interval: {{ .Values.serviceMonitor.interval }}
+      scrapeTimeout: {{ .Values.serviceMonitor.scrapeTimeout }}
+      path: /metrics
+{{- end }}

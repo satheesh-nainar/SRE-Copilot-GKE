@@ -1,0 +1,34 @@
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: sre-copilot-readers
+rules:
+  - apiGroups: ["", "apps", "batch", "autoscaling", "policy"]
+    resources: ["pods","services","endpoints","events","configmaps","secrets","deployments","replicasets","jobs","cronjobs","horizontalpodautoscalers","nodes","persistentvolumeclaims"]
+    verbs: ["get","list","watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: sre-copilot-readers-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: sre-copilot-readers
+subjects:
+  - kind: ServiceAccount
+    name: control-plane
+    namespace: {{ .Values.global.namespaces.agents | default "agent-system" }}
+  - kind: ServiceAccount
+    name: api-change-guardian
+    namespace: {{ .Values.global.namespaces.agents | default "agent-system" }}
+  - kind: ServiceAccount
+    name: perf-capacity-optimizer
+    namespace: {{ .Values.global.namespaces.agents | default "agent-system" }}
+  - kind: ServiceAccount
+    name: security-sentinel
+    namespace: {{ .Values.global.namespaces.agents | default "agent-system" }}
+  - kind: ServiceAccount
+    name: cluster-maintenance-concierge
+    namespace: {{ .Values.global.namespaces.agents | default "agent-system" }}

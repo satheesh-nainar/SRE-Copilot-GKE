@@ -1,0 +1,9 @@
+# deploy/envs/dev/values-gmp.yaml
+kube-prometheus-stack:
+  prometheus:
+    enabled: false        # turn off the Prometheus server (removes PVC/CPU/RAM)
+  alertmanager:
+    enabled: false        # optional; you can migrate alerts to Cloud Monitoring later
+  grafana:
+    enabled: false        # optional; use Cloud Monitoring dashboards or keep Grafana if you prefer
+

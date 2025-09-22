@@ -1,0 +1,20 @@
+
+global:
+  image:
+    registry: "local"
+    tag: "dev"
+
+postgres:
+  primary:
+    persistence:
+      enabled: false
+
+control-plane:
+  service:
+    type: ClusterIP
+  config:
+    databaseUrl: postgresql://copilot:copilot@sre-copilot-postgres-postgresql:5432/copilot
+    natsUrl: nats://sre-copilot-nats:4222
+
+kubePrometheusStack:
+  enabled: true

@@ -1,0 +1,44 @@
+{{- /*
+RBAC for perf-capacity-optimizer.
+- rbac.create (bool) toggles emission
+- rbac.extraRules (list of rule objects) is optional
+*/ -}}
+{{- if (.Values.rbac.create | default true) }}
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "perf-capacity-optimizer.fullname" . }}
+  labels:
+    {{- include "perf-capacity-optimizer.labels" . | nindent 4 }}
+rules:
+  # Baseline reads; expand as needed
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "namespaces", "configmaps", "events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets", "replicasets", "daemonsets"]
+    verbs: ["get", "list", "watch"]
+{{- /* Append any extra rules only if provided and correctly typed as a list */}}
+{{- with .Values.rbac.extraRules }}
+{{ toYaml . | nindent 2 }}
+{{- end }}
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "perf-capacity-optimizer.fullname" . }}
+  labels:
+    {{- include "perf-capacity-optimizer.labels" . | nindent 4 }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "perf-capacity-optimizer.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "perf-capacity-optimizer.fullname" . }}
+
+{{- end }}
+

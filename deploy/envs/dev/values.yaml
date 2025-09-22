@@ -1,0 +1,53 @@
+
+global:
+  image:
+    registry: local
+    tag: dev
+
+perf-capacity-optimizer:
+  config:
+    natsUrl: "nats://nats:4222"
+  rbac:
+    extraRules:
+      - apiGroups: [""]
+        resources: ["secrets"]
+        verbs: ["get"]
+
+cluster-maintenance-concierge:
+  maintenance:
+    window: "Sat 02:00-04:00 IST"
+  rbac:
+    extraRules:
+      - apiGroups: [""]
+        resources: ["secrets"]
+        verbs: ["get"]
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - "sre-copilot.local"
+    tls: []  # or provide your secret + hosts
+api-change-guardian:
+  rbac:
+    extraRules:
+      - apiGroups: [""]
+        resources: ["events"]
+        verbs: ["get", "list", "watch"]
+
+security-sentinel:
+  rbac:
+    extraRules:
+      - apiGroups: ["rbac.authorization.k8s.io"]
+        resources: ["roles", "rolebindings", "clusterroles", "clusterrolebindings"]
+        verbs: ["get", "list", "watch"]
+
+features:
+  admissionPolicy:
+    enabled: false
+  validatingAdmissionPolicy:
+    enabled: false
+
+control-plane:
+  features:
+    validatingAdmissionPolicy:
+      enabled: false

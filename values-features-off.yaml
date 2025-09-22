@@ -1,0 +1,25 @@
+# Overlay to disable ValidatingAdmissionPolicy templates guarded in charts
+features:
+  validatingAdmissionPolicy:
+    enabled: false
+
+control-plane:
+  features:
+    validatingAdmissionPolicy:
+      enabled: false
+
+# If your umbrella chart vendors other subcharts with their own .Values.features,
+# mirror the pattern below (uncomment and adjust names if needed):
+# api-change-guardian:
+#   features:
+#     validatingAdmissionPolicy:
+#       enabled: false
+# perf-capacity-optimizer:
+#   features:
+#     validatingAdmissionPolicy:
+#       enabled: false
+# security-sentinel:
+#   features:
+#     validatingAdmissionPolicy:
+#       enabled: false
+

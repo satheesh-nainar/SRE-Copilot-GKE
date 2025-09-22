@@ -1,0 +1,166 @@
+# deploy/envs/dev/autopilot.yaml
+# GKE Autopilot–friendly overrides for SRE-Copilot.
+# - Creates the ServiceAccounts your pods expect.
+# - Disables admission webhooks / operator bits Autopilot rejects.
+# - Trims resource requests to avoid "Too many pods / Insufficient cpu/memory".
+# - Keeps replicas to 1 for all non-HA control components in dev.
+
+######################################################################
+# GLOBAL
+######################################################################
+global:
+  # Image registry/tag are usually passed via --set on CI/CD. Keep here if you prefer.
+  # image:
+  #   registry: "REGION-docker.pkg.dev/PROJECT_ID/AR_REPO"
+  #   tag: "GIT_SHA"
+
+  # Keep tiny but explicit requests so Autopilot doesn’t inflate via defaults.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+  # If your chart templates gate ServiceMonitor creation, keep it off on Autopilot
+  # unless you’re running your own Prometheus (we disable below).
+  metrics:
+    serviceMonitor:
+      enabled: false
+
+######################################################################
+# CORE SERVICES (Agents)
+######################################################################
+control-plane:
+  replicas: 1
+  serviceAccount:
+    create: true
+    name: sre-copilot-control-plane
+    # annotations:
+    #   iam.gke.io/gcp-service-account: <YOUR_GSA_EMAIL>  # if using Workload Identity
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  serviceMonitor:
+    enabled: false
+
+api-change-guardian:
+  replicas: 1
+  serviceAccount:
+    create: true
+    name: sre-copilot-api-change-guardian
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  serviceMonitor:
+    enabled: false
+
+perf-capacity-optimizer:
+  replicas: 1
+  # Ensure label selectors don’t change between releases; keep app/name stable in templates.
+  serviceAccount:
+    create: true
+    name: sre-copilot-perf-capacity-optimizer
+  resources:
+    requests:
+      cpu: 150m
+      memory: 256Mi
+  serviceMonitor:
+    enabled: false
+
+security-sentinel:
+  replicas: 1
+  serviceAccount:
+    create: true
+    name: sre-copilot-security-sentinel
+  resources:
+    requests:
+      cpu: 150m
+      memory: 256Mi
+  serviceMonitor:
+    enabled: false
+
+######################################################################
+# MESSAGING / DB (tuned small for dev Autopilot)
+######################################################################
+nats:
+  enabled: true
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  persistence:
+    enabled: false  # enable + set small size if you need durability
+
+nats-box:
+  enabled: false    # utility pod; disable to save a slot
+
+postgres:
+  enabled: false    # enable only if you really need it in dev; Autopilot pod budgets are tight
+
+######################################################################
+# OBSERVABILITY (Autopilot-safe)
+######################################################################
+# If your umbrella chart bundles kube-prometheus-stack, keep nearly everything OFF.
+# Prefer GKE Managed Prometheus (PodMonitoring/Rules via ConfigMap) for Autopilot clusters.
+kube-prometheus-stack:
+  enabled: true
+
+  # Absolutely disable the operator & webhooks on Autopilot.
+  prometheusOperator:
+    enabled: false
+
+  admissionWebhooks:
+    enabled: false
+    patch:
+      enabled: false
+
+  # Disable Prometheus & Alertmanager inside the cluster (use Managed Prometheus instead).
+  prometheus:
+    enabled: false
+  alertmanager:
+    enabled: false
+
+  # Node exporter uses DaemonSets/privileged paths; turn off for Autopilot.
+  nodeExporter:
+    enabled: false
+
+  # If you keep a separate kube-state-metrics subchart, disable this copy to avoid duplication.
+  kubeStateMetrics:
+    enabled: false
+
+  # Optional: turn off Grafana unless you explicitly need it.
+  grafana:
+    enabled: false
+
+# Standalone kube-state-metrics subchart (if present in your umbrella)
+kube-state-metrics:
+  enabled: true
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 200Mi
+
+######################################################################
+# GKE Managed Prometheus (if your chart supports a toggle)
+######################################################################
+managedPrometheus:
+  enabled: true
+  # If your chart can emit PodMonitoring/Rules, enable those here.
+  podMonitoring:
+    enabled: true
+  rules:
+    enabled: true
+
+######################################################################
+# MISC HARDENING / SCHEDULING
+######################################################################
+# Keep priority normal; Autopilot has strict limits on custom PriorityClasses.
+workload:
+  priorityClassName: ""
+
+# Keep replicas conservative in dev; scale up only when the cluster has room.
+replicas:
+  default: 1

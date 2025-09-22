@@ -1,0 +1,51 @@
+{{- /*
+Ingress for cluster-maintenance-concierge.
+Renders only if .Values.ingress.enabled == true and hosts are provided.
+Handles optional className, annotations, TLS and multiple hosts.
+*/ -}}
+{{- $ing := .Values.ingress | default dict -}}
+{{- $hosts := $ing.hosts | default (list) -}}
+{{- if and ($ing.enabled | default false) (gt (len $hosts) 0) }}
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "cluster-maintenance-concierge.fullname" . }}
+  labels:
+    {{- include "cluster-maintenance-concierge.labels" . | nindent 4 }}
+  {{- with $ing.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $ing.className }}
+  ingressClassName: {{ . | quote }}
+  {{- end }}
+  {{- with $ing.tls }}
+  tls:
+    {{- range . }}
+    - secretName: {{ .secretName | quote }}
+      {{- with .hosts }}
+      hosts:
+        {{- range . }}
+        - {{ . | quote }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  rules:
+    {{- range $hosts }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: {{ default "/" $ing.path | quote }}
+            pathType: {{ default "Prefix" $ing.pathType | quote }}
+            backend:
+              service:
+                name: {{ include "cluster-maintenance-concierge.fullname" $ }}
+                port:
+                  number: {{ default 8080 $ing.servicePort }}
+    {{- end }}
+
+{{- end }}
+

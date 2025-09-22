@@ -1,0 +1,23 @@
+{{- $apply := .Values.applyJob | default dict -}}
+{{- if ($apply.enabled | default false) }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "api-change-guardian.fullname" . }}-apply
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "api-change-guardian.labels" . | nindent 4 }}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      serviceAccountName: {{ include "api-change-guardian.serviceAccountName" . }}
+      restartPolicy: Never
+      containers:
+      - name: apply
+        image: "{{ .Values.global.image.registry }}/api-change-guardian:{{ .Values.global.image.tag }}"
+        args: ["/bin/sh","-c","echo apply example"]
+        env:
+        - name: FINDING_ID
+          value: "00000000-0000-0000-0000-000000000000"
+{{- end }}

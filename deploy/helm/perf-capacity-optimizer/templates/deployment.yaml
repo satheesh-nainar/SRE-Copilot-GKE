@@ -1,0 +1,31 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sre-copilot-perf-capacity-optimizer
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: { app: perf-capacity-optimizer }
+  template:
+    metadata:
+      labels: { app: perf-capacity-optimizer }
+    spec:
+      serviceAccountName: {{ include "perf-capacity-optimizer.serviceAccountName" . }}
+      containers:
+        - name: perf-capacity-optimizer
+          image: "{{ .Values.global.image.registry }}/{{ .Values.image.repository }}:{{ default .Values.image.tag .Values.global.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef: { name: perf-capacity-optimizer-config }
+            - secretRef: { name: perf-capacity-optimizer-secrets }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

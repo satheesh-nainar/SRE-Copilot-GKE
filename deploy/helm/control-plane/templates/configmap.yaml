@@ -1,0 +1,10 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: control-plane-config
+  namespace: {{ .Release.Namespace }}
+data:
+  DATABASE_URL: {{ .Values.config.databaseUrl | quote }}
+  NATS_URL: {{ .Values.config.natsUrl | quote }}
+  OTLP_ENDPOINT: {{ .Values.config.otlpEndpoint | quote }}

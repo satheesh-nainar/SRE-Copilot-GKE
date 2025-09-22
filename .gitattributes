@@ -1,0 +1,74 @@
+# -------------------------------------------------------------------
+# Line endings (always normalize to LF in repo)
+# -------------------------------------------------------------------
+* text=auto eol=lf
+
+# -------------------------------------------------------------------
+# Language-specific diff/merge helpers
+# -------------------------------------------------------------------
+
+# YAML / Helm / Kubernetes manifests
+*.yaml diff=yaml
+*.yml  diff=yaml
+*.tpl  diff=yaml
+*.gotmpl diff=yaml
+
+# JSON
+*.json diff=json
+
+# Markdown / Docs
+*.md text diff=markdown
+*.rst text
+*.txt text
+
+# Shell / Scripts
+*.sh text eol=lf
+*.bash text eol=lf
+*.zsh text eol=lf
+
+# Python
+*.py text diff=python
+
+# Go
+*.go text diff=golang
+
+# Docker / Kubernetes
+Dockerfile* text
+*.dockerignore text
+
+# GitHub Actions
+.github/**/*.yml text diff=yaml
+
+# -------------------------------------------------------------------
+# Binary files (never attempt diff/merge)
+# -------------------------------------------------------------------
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.svg binary
+*.pdf binary
+*.zip binary
+*.tar binary
+*.tgz binary
+*.gz  binary
+*.exe binary
+*.dll binary
+*.so  binary
+*.dylib binary
+
+# -------------------------------------------------------------------
+# Special cases
+# -------------------------------------------------------------------
+# Helm chart archives
+*.tgz binary
+
+# Keys / certs (if checked in — strongly discouraged)
+*.crt text
+*.pem text
+*.key text -diff
+
+# SBOM / SPDX
+*.spdx.json diff=json
+

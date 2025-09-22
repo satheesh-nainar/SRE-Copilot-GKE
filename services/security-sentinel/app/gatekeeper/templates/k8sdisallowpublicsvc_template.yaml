@@ -1,0 +1,30 @@
+apiVersion: templates.gatekeeper.sh/v1beta1
+kind: ConstraintTemplate
+metadata:
+  name: k8sdisallowpublicsvc
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sDisallowPublicSvc
+      validation:
+        openAPIV3Schema:
+          properties:
+            allowedServices:
+              type: array
+              items: { type: string }
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8sdisallowpublicsvc
+        violation[{"msg": msg}] {
+          input.review.kind.kind == "Service"
+          svc := input.review.object
+          t := svc.spec.type
+          public := t == "LoadBalancer" or t == "NodePort"
+          public
+          key := sprintf("%s/%s", [svc.metadata.namespace, svc.metadata.name])
+          not key_in_allowlist(key, input.parameters.allowedServices)
+          msg := sprintf("Public Service not allowed: %s", [key])
+        }
+        key_in_allowlist(k, allow) { some i; allow[i] == k }

@@ -1,0 +1,5 @@
+allowed:
+  - "gcr.io"
+  - "us-docker.pkg.dev"
+  - "asia-docker.pkg.dev"
+  - "docker.io/library"

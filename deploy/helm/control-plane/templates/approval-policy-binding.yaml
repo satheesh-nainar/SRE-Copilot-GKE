@@ -1,0 +1,20 @@
+{{- if .Values.features.validatingAdmissionPolicy.enabled -}}
+{{- /* Gate by values + cluster capability */ -}}
+{{- $enabled := (default true .Values.approvalGuard.enabled) -}}
+{{- $hasV1 := .Capabilities.APIVersions.Has "admissionregistration.k8s.io/v1/ValidatingAdmissionPolicyBinding" -}}
+{{- $hasV1beta1 := .Capabilities.APIVersions.Has "admissionregistration.k8s.io/v1beta1/ValidatingAdmissionPolicyBinding" -}}
+{{- if and $enabled (or $hasV1 $hasV1beta1) }}
+
+apiVersion: {{- if $hasV1 }} admissionregistration.k8s.io/v1 {{- else }} admissionregistration.k8s.io/v1beta1 {{- end }}
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: copilot-approval-required-binding
+spec:
+  policyName: copilot-approval-required
+  validationActions:
+    - Deny
+  matchResources: {}
+
+{{- end }}
+
+{{- end -}}

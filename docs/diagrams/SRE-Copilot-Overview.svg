@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="1500" height="980" viewBox="0 0 1500 980" xmlns="http://www.w3.org/2000/svg">
+
+  <defs>
+    <style><![CDATA[
+      .title { font: 700 28px Inter, Arial, sans-serif; fill:#111; }
+      .h1 { font: 600 20px Inter, Arial, sans-serif; fill:#111; }
+      .h2 { font: 600 16px Inter, Arial, sans-serif; fill:#111; }
+      .lbl { font: 500 14px Inter, Arial, sans-serif; fill:#111; }
+      .small { font: 500 12px Inter, Arial, sans-serif; fill:#333; }
+      .box { fill:#fff; stroke:#111; stroke-width:2; rx:12; }
+      .muted { fill:#f7f7f7; stroke:#111; stroke-width:1.5; rx:10; }
+      .ns { stroke-dasharray:6 6; }
+      .arrow { fill:none; stroke:#111; stroke-width:2; marker-end:url(#arrow); }
+      .dashed { stroke-dasharray:4 4; }
+      .num { fill:#fff; font:700 12px Inter, Arial; }
+      .bubble { fill:#111; stroke:#111; stroke-width:1; rx:10; }
+      .plate { fill:#fff; stroke:#111; stroke-width:0.5; opacity:0.97; }
+    ]]></style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="strokeWidth" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#111"/>
+    </marker>
+    <!-- Placeholder icons -->
+    <g id="icon-gke">
+      <rect x="-12" y="-12" width="24" height="24" fill="#fff" stroke="#111" rx="4"/>
+      <path d="M-7,0 L0,-7 L7,0 L0,7 Z" fill="none" stroke="#111"/>
+    </g>
+    <g id="icon-run">
+      <rect x="-12" y="-8" width="24" height="16" fill="#fff" stroke="#111" rx="3"/>
+      <path d="M-5,0 L0,-4 L0,4 Z" fill="#111"/>
+    </g>
+    <g id="icon-reg">
+      <circle cx="0" cy="0" r="10" fill="none" stroke="#111"/>
+      <path d="M-6,2 L6,2" stroke="#111"/>
+      <path d="M-6,-2 L6,-2" stroke="#111"/>
+    </g>
+    <g id="icon-ci">
+      <rect x="-12" y="-12" width="24" height="24" fill="none" stroke="#111" rx="3"/>
+      <path d="M-6,-6 L6,6 M6,-6 L-6,6" stroke="#111"/>
+    </g>
+    <g id="icon-gemini">
+      <circle cx="-6" cy="0" r="6" fill="none" stroke="#111"/>
+      <circle cx="6" cy="0" r="6" fill="none" stroke="#111"/>
+    </g>
+    <g id="icon-lock">
+      <rect x="-8" y="-4" width="16" height="10" fill="#fff" stroke="#111"/>
+      <path d="M-4,-4 C-4,-9 4,-9 4,-4" fill="none" stroke="#111"/>
+    </g>
+    <g id="icon-hpa">
+      <rect x="-12" y="-8" width="24" height="16" fill="none" stroke="#111" rx="3"/>
+      <path d="M-8,4 L-8,-4 L-2,-4 L-2,4" fill="none" stroke="#111"/>
+      <path d="M2,4 L2,-1 L8,-1 L8,4" fill="none" stroke="#111"/>
+    </g>
+    <g id="icon-lb">
+      <circle cx="0" cy="0" r="10" fill="none" stroke="#111"/>
+      <path d="M-6,0 L6,0" stroke="#111"/>
+      <path d="M 0,-6 L0,6" stroke="#111"/>
+    </g>
+  </defs>
+
+  <rect x="30" y="22" width="900" height="36" class="plate"/>
+  <text x="40" y="48" class="title">SRE-Copilot for GKE — High-Level Overview</text>
+  
+  <!-- Cluster -->
+  <rect x="20" y="100" width="1040" height="840" class="box"/>
+  <rect x="26" y="108" width="260" height="24" class="plate"/>
+  <text x="30" y="124" class="h1">GKE Autopilot Cluster</text>
+  <use href="#icon-gke" x="250" y="122"/>
+
+  <!-- Namespaces -->
+  <rect x="40" y="160" width="510" height="360" class="muted ns"/>
+  <rect x="50" y="172" width="290" height="24" class="plate"/>
+  <text x="56" y="188" class="h2">namespace: boutique</text>
+
+  <rect x="570" y="160" width="470" height="360" class="muted ns"/>
+  <rect x="580" y="186" width="330" height="24" class="plate"/>
+  <text x="586" y="202" class="h2">namespace: agent-system</text>
+
+  <!-- Boutique -->
+  <rect x="60" y="220" width="230" height="90" class="muted"/>
+  <use href="#icon-lb" x="76" y="264"/>
+  <rect x="102" y="236" width="176" height="24" class="plate"/>
+  <text x="108" y="252" class="lbl">Online Boutique</text>
+  <rect x="102" y="258" width="190" height="20" class="plate"/>
+  <text x="108" y="272" class="small">frontend + services</text>
+
+  <rect x="310" y="220" width="220" height="90" class="muted"/>
+  <rect x="322" y="246" width="196" height="22" class="plate"/>
+  <text x="330" y="260" class="lbl">Telemetry</text>
+  <rect x="322" y="268" width="196" height="22" class="plate"/>
+  <text x="330" y="282" class="small">Prom, KSM, cAdvisor</text>
+
+  <rect x="60" y="330" width="470" height="170" class="muted"/>
+  <rect x="72" y="356" width="446" height="22" class="plate"/>
+  <text x="80" y="370" class="small">Envoy/ASM access logs (optional)</text>
+  <rect x="72" y="382" width="446" height="22" class="plate"/>
+  <text x="80" y="396" class="small">Service/Ingress, internal LBs</text>
+
+  <!-- Agent system -->
+  <rect x="590" y="220" width="230" height="90" class="box"/>
+  <rect x="602" y="246" width="206" height="22" class="plate"/>
+  <text x="610" y="260" class="lbl">Control Plane</text>
+  <rect x="602" y="268" width="206" height="22" class="plate"/>
+  <text x="610" y="282" class="small">Coordinator + UI</text>
+
+  <rect x="840" y="220" width="180" height="90" class="box"/>
+  <rect x="852" y="246" width="156" height="22" class="plate"/>
+  <text x="860" y="260" class="lbl">MCP Adapters</text>
+  <rect x="852" y="268" width="156" height="22" class="plate"/>
+  <text x="860" y="282" class="small">HTTP/OpenAPI</text>
+
+  <rect x="590" y="330" width="210" height="80" class="muted"/>
+  <rect x="602" y="356" width="186" height="22" class="plate"/>
+  <text x="610" y="370" class="lbl">API Change Guardian</text>
+
+  <rect x="820" y="330" width="210" height="80" class="muted"/>
+  <rect x="832" y="356" width="186" height="22" class="plate"/>
+  <text x="840" y="370" class="lbl">Perf &amp; Capacity</text>
+
+  <rect x="590" y="420" width="210" height="80" class="muted"/>
+  <rect x="602" y="446" width="186" height="22" class="plate"/>
+  <text x="610" y="460" class="lbl">Maint. Concierge</text>
+
+  <rect x="820" y="420" width="210" height="80" class="muted"/>
+  <rect x="832" y="446" width="186" height="22" class="plate"/>
+  <text x="840" y="460" class="lbl">Security Sentinel</text>
+
+  <!-- Out of cluster -->
+  <rect x="1080" y="100" width="390" height="840" class="box"/>
+  <rect x="1090" y="108" width="220" height="24" class="plate"/>
+  <text x="1096" y="124" class="h1">Out-of-Cluster</text>
+
+  <g transform="translate(1100,170)">
+    <rect x="0" y="0" width="360" height="90" class="box"/>
+    <use href="#icon-gemini" x="22" y="46"/>
+    <rect x="52" y="20" width="296" height="24" class="plate"/>
+    <text x="60" y="36" class="lbl">Gemini (Google AI)</text>
+    <rect x="52" y="44" width="296" height="24" class="plate"/>
+    <text x="60" y="60" class="small">analysis, rationales, plans</text>
+  </g>
+
+  <g transform="translate(1100,280)">
+    <rect x="0" y="0" width="360" height="90" class="box"/>
+    <use href="#icon-reg" x="22" y="46"/>
+    <rect x="52" y="20" width="296" height="24" class="plate"/>
+    <text x="60" y="36" class="lbl">Artifact Registry + Trivy</text>
+    <rect x="52" y="44" width="296" height="24" class="plate"/>
+    <text x="60" y="60" class="small">images &amp; vulnerability scans</text>
+  </g>
+
+  <g transform="translate(1100,390)">
+    <rect x="0" y="0" width="360" height="90" class="box"/>
+    <use href="#icon-ci" x="22" y="46"/>
+    <rect x="52" y="20" width="296" height="24" class="plate"/>
+    <text x="60" y="36" class="lbl">GitHub Actions (CI/CD)</text>
+    <rect x="52" y="44" width="296" height="24" class="plate"/>
+    <text x="60" y="60" class="small">build, sign, helm</text>
+  </g>
+
+  <g transform="translate(1100,500)">
+    <rect x="0" y="0" width="360" height="90" class="box"/>
+    <use href="#icon-lock" x="22" y="46"/>
+    <rect x="52" y="20" width="296" height="24" class="plate"/>
+    <text x="60" y="36" class="lbl">AuthN/Z &amp; Data Protection</text>
+    <rect x="52" y="44" width="296" height="24" class="plate"/>
+    <text x="60" y="60" class="small">WIF, RBAC, Gatekeeper, TLS</text>
+  </g>
+
+  <g transform="translate(1100,610)">
+    <rect x="0" y="0" width="360" height="90" class="box"/>
+    <use href="#icon-run" x="22" y="46"/>
+    <rect x="52" y="20" width="296" height="24" class="plate"/>
+    <text x="60" y="36" class="lbl">Cloud Run (Demo Mode)</text>
+    <rect x="52" y="44" width="296" height="24" class="plate"/>
+    <text x="60" y="60" class="small">hosted dashboard (readonly)</text>
+  </g>
+
+  <!-- Security layer -->
+  <rect x="40" y="580" width="1000" height="110" class="muted"/>
+  <use href="#icon-lock" x="60" y="636"/>
+  <rect x="88" y="612" width="932" height="24" class="plate"/>
+  <text x="96" y="628" class="lbl">Security Layer</text>
+  <rect x="88" y="636" width="932" height="24" class="plate"/>
+  <text x="96" y="652" class="small">TLS, RBAC least-privilege, WIF, Gatekeeper policies, signed artifacts</text>
+
+  <!-- Scaling -->
+  <g transform="translate(320,720)">
+    <rect x="0" y="0" width="700" height="200" class="muted"/>
+    <use href="#icon-lb" x="30" y="48"/>
+    <rect x="58" y="28" width="620" height="24" class="plate"/>
+    <text x="66" y="44" class="lbl">Internal Load Balancer (Service)</text>
+    <use href="#icon-hpa" x="30" y="104"/>
+    <rect x="58" y="84" width="620" height="24" class="plate"/>
+    <text x="66" y="100" class="small">HPA/VPA on agent pods &amp; dashboards</text>
+    <rect x="58" y="112" width="620" height="24" class="plate"/>
+    <text x="66" y="128" class="small">Autopilot node autoscaling</text>
+  </g>
+
+  <!-- Numbered flows with explicit purpose -->
+  <path d="M 520 370 L 590 370" class="arrow"/>
+  <rect x="504" y="354" width="26" height="22" class="bubble"/><text x="510" y="370" class="num">1</text>
+  <rect x="440" y="336" width="140" height="22" class="plate"/><text x="446" y="352" class="small">1 — Observe</text>
+
+  <path d="M 705 220 L 705 150 L 1100 150 L 1100 212" class="arrow"/>
+  <rect x="670" y="166" width="26" height="22" class="bubble"/><text x="676" y="182" class="num">2</text>
+  <rect x="690" y="146" width="180" height="22" class="plate"/><text x="696" y="162" class="small">2 — Plan (Gemini)</text>
+
+  <path d="M 705 310 L 705 610 L 1100 610 L 1100 548" class="arrow"/>
+  <rect x="690" y="380" width="26" height="22" class="bubble"/><text x="696" y="396" class="num">3</text>
+  <rect x="716" y="392" width="250" height="22" class="plate"/><text x="722" y="408" class="small">3 — Approve &amp; Apply (guarded)</text>
+
+  <path d="M 1100 426 L 1060 426 L 1060 920 L 240 920 L 240 480" class="arrow dashed"/>
+  <rect x="1044" y="412" width="26" height="22" class="bubble"/><text x="1050" y="428" class="num">4</text>
+  <rect x="248" y="906" width="320" height="22" class="plate"/><text x="254" y="922" class="small">4 — Helm release (Dev → Stage → Prod)</text>
+</svg>

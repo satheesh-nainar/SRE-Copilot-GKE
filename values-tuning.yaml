@@ -1,0 +1,30 @@
+perf-capacity-optimizer:
+  replicaCount: 2
+  autoscaling:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 2
+
+kube-prometheus-stack:
+  prometheus:
+    prometheusSpec:
+      retention: 24h
+      resources:
+        requests: { cpu: 200m, memory: 512Mi }
+        limits:   { cpu: 500m, memory: 1Gi }
+      storageSpec:
+        volumeClaimTemplate:
+          spec:
+            storageClassName: standard-rwo
+            resources:
+              requests:
+                storage: 5Gi
+  prometheus-node-exporter:
+    resources:
+      requests: { cpu: 50m, memory: 64Mi }
+      limits:   { cpu: 100m, memory: 128Mi }
+  kube-state-metrics:
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits:   { cpu: 150m, memory: 256Mi }
+

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: api-change-guardian
+version: 0.1.1
+appVersion: 0.1.0
+description: api-change-guardian service chart

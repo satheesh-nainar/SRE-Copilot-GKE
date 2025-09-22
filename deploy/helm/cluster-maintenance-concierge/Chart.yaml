@@ -1,0 +1,7 @@
+apiVersion: v2
+name: cluster-maintenance-concierge
+description: Plans surge upgrades, previews disruptions, and generates gcloud upgrade
+  commands
+type: application
+version: 0.1.1
+appVersion: 1.0.0

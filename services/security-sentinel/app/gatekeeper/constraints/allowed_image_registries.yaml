@@ -1,0 +1,16 @@
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: AllowedImageRegistries
+metadata:
+  name: allowed-image-registries
+spec:
+  enforcementAction: dryrun
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+  parameters:
+    repos:
+      - "gcr.io/"
+      - "us-docker.pkg.dev/"
+      - "asia-docker.pkg.dev/"
+      - "docker.io/library/"

@@ -1,0 +1,4 @@
+Service:  # list of namespace/name that are allowed to be public
+  - "boutique/frontend"
+Ingress:
+  - "boutique/frontend-ingress"

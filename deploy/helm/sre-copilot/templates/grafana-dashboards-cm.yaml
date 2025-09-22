@@ -1,0 +1,8 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sre-copilot-grafana-dashboards
+  namespace: {{ .Values.global.namespaces.agents | default "agent-system" }}
+  labels:
+    grafana_dashboard: "1"

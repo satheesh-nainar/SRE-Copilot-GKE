@@ -1,0 +1,9 @@
+{{- $cfg := .Values.config | default dict -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: perf-capacity-optimizer-config
+  namespace: {{ .Release.Namespace }}
+data:
+  NATS_URL: {{ default "nats://nats:4222" $cfg.natsUrl | quote }}
+  OTLP_ENDPOINT: {{ .Values.config.otlpEndpoint | quote }}

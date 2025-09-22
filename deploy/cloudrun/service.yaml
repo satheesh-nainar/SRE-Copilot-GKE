@@ -1,0 +1,21 @@
+# Cloud Run service definition (optional, use with 'gcloud run services replace')
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: sre-copilot-demo
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    spec:
+      containers:
+        - image: us-central1-docker.pkg.dev/PROJECT/REPO/control-plane:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DEMO_MODE
+              value: "true"
+            - name: READONLY
+              value: "true"
+            - name: APP_BASE_URL
+              value: "/"

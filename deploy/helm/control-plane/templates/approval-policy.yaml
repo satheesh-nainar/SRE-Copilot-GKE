@@ -1,0 +1,62 @@
+{{- if .Values.features.validatingAdmissionPolicy.enabled -}}
+{{- /*
+Subchart variant: only render when enabled flags are true.
+*/ -}}
+{{- $vals := .Values | default (dict) -}}
+{{- $cp := index $vals "control-plane" | default (dict) -}}
+{{- $guard := index $cp "approvalGuard" | default (dict) -}}
+{{- $guardEnabled := default true  (index $guard "enabled") -}}
+{{- $features := index $vals "features" | default (dict) -}}
+{{- $vap := index $features "admissionPolicy" | default (dict) -}}
+{{- $vapEnabled := default false (index $vap "enabled") -}}
+
+{{- if and $guardEnabled $vapEnabled }}
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: copilot-approval-required
+  labels:
+    app.kubernetes.io/part-of: sre-copilot
+    app.kubernetes.io/component: control-plane
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: ["kube-system","kube-public","kube-node-lease"]
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE","UPDATE","DELETE"]
+        resources: ["pods","services","configmaps","secrets","persistentvolumeclaims","serviceaccounts"]
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE","UPDATE","DELETE"]
+        resources: ["deployments","statefulsets","daemonsets","replicasets"]
+      - apiGroups: ["batch"]
+        apiVersions: ["v1","v1beta1"]
+        operations: ["CREATE","UPDATE","DELETE"]
+        resources: ["jobs","cronjobs"]
+      - apiGroups: ["networking.k8s.io"]
+        apiVersions: ["v1"]
+        operations: ["CREATE","UPDATE","DELETE"]
+        resources: ["ingresses","networkpolicies"]
+  validations:
+    - expression: "has(object.metadata) && has(object.metadata.annotations) && object.metadata.annotations.exists(k, k == 'copilot.gke/approval-id')"
+      message: "Change blocked: missing approver token annotation 'copilot.gke/approval-id'."
+      reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: copilot-approval-required-binding
+  labels:
+    app.kubernetes.io/part-of: sre-copilot
+    app.kubernetes.io/component: control-plane
+spec:
+  policyName: copilot-approval-required
+  validationActions: ["Deny"]
+{{- end }}
+{{- end -}}

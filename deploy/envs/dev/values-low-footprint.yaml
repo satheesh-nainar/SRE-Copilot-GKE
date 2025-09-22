@@ -1,0 +1,71 @@
+postgres:
+  enabled: false
+kubePrometheusStack:
+  enabled: false
+control-plane:
+  service:
+    type: ClusterIP
+  config:
+    databaseUrl: sqlite:////tmp/copilot.db
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  metrics:
+    serviceMonitor:
+      enabled: false
+api-change-guardian:
+  service:
+    type: ClusterIP
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  metrics:
+    serviceMonitor:
+      enabled: false
+perf-capacity-optimizer:
+  service:
+    type: ClusterIP
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  metrics:
+    serviceMonitor:
+      enabled: false
+security-sentinel:
+  service:
+    type: ClusterIP
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  metrics:
+    serviceMonitor:
+      enabled: false
+cluster-maintenance-concierge:
+  service:
+    type: ClusterIP
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  metrics:
+    serviceMonitor:
+      enabled: false

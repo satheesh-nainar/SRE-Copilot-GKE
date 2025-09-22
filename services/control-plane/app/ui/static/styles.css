@@ -1,0 +1,4 @@
+
+body { font-family: system-ui, sans-serif; margin: 1.5rem; }
+.card { border: 1px solid #ccc; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+button { padding: .5rem 1rem; }

@@ -1,0 +1,27 @@
+apiVersion: templates.gatekeeper.sh/v1beta1
+kind: ConstraintTemplate
+metadata:
+  name: allowedimageregistries
+spec:
+  crd:
+    spec:
+      names:
+        kind: AllowedImageRegistries
+      validation:
+        openAPIV3Schema:
+          properties:
+            repos:
+              type: array
+              items: { type: string }
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package allowedimageregistries
+        violation[{"msg": msg}] {
+          input.review.kind.kind == "Pod"
+          some c
+          img := input.review.object.spec.containers[c].image
+          not startswith_allowed(img, input.parameters.repos)
+          msg := sprintf("Image registry not allowed: %s", [img])
+        }
+        startswith_allowed(img, repos) { some i; startswith(img, repos[i]) }

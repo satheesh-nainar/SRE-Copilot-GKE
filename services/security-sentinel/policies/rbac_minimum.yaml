@@ -1,0 +1,6 @@
+defaults:
+  verbs: ["get", "list", "watch"]
+  resources: ["pods", "services", "endpoints", "events"]
+namespaces:
+  boutique:
+    extra_resources: ["deployments", "replicasets"]

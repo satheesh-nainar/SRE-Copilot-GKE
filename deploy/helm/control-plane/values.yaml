@@ -1,0 +1,102 @@
+# control-plane chart values (default scope for this chart itself)
+# If this chart is consumed by an umbrella chart, overrides should be made
+# under the subchart key in the parent values, e.g.:
+# control-plane:
+#   approvalGuard:
+#     enabled: true
+
+# -- Global image settings (optional, used by templates if wired)
+global:
+  image:
+    registry: ""          # e.g., us-central1-docker.pkg.dev/PROJECT/REPO
+    tag: ""               # if empty, fallback to .Chart.AppVersion or image.tag
+    pullSecrets: []       # e.g., ["regcred"]
+
+image:
+  repository: control-plane
+  # If tag is empty, chart templates should prefer: .Values.global.image.tag | .Chart.AppVersion
+  tag: ""                 # "dev" or leave empty to use global/AppVersion
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 8080
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+
+# Optional extra env/args/ports if your templates support them
+extraEnv: []             # - name: FOO; value: "bar"
+extraArgs: []            # - "--v=2"
+extraPorts: []           # - name: metrics; containerPort: 9090
+
+config:
+  databaseUrl: ""
+  natsUrl: "nats://sre-copilot-nats:4222"
+  otlpEndpoint: ""
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+# Security contexts (safe defaults; only applied if templates wire them)
+podSecurityContext:
+  enabled: false
+  fsGroup: 2000
+
+securityContext:
+  enabled: false
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+
+serviceAccount:
+  create: true
+  name: ""               # let templates default to fullname if empty
+  annotations: {}
+
+rbac:
+  create: true
+  extraRules: []         # - apiGroups: [""]; resources: ["pods"]; verbs: ["get","list"]
+
+# --- Feature flags / guards (keep nil-safe defaults) ---
+
+# Controls whether the approval guard resources are rendered.
+approvalGuard:
+  enabled: true
+
+features:
+  admissionPolicy:
+    # When true (and API supported), the ValidatingAdmissionPolicy will enforce
+    # the presence of 'copilot.gke/approval-id' on mutating operations.
+    enabled: false
+  validatingAdmissionPolicy:
+    enabled: false
+
+# Autoscaling (optional; only if your templates support an HPA)
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 75
+  # targetMemoryUtilizationPercentage: 80
+
+# Scheduling knobs (only applied if templates wire them)
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Metrics/ServiceMonitor (optional; only if wired)
+metrics:
+  serviceMonitor:
+    enabled: false
+    namespace: ""        # default to release namespace if empty
+    interval: 30s
+    labels: {}           # e.g., release: prometheus

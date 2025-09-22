@@ -1,0 +1,111 @@
+name: Build, Scan, Sign & Push (services/*)
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'services/**'
+      - '.github/workflows/build.yml'
+      - 'deploy/helm/**'
+  pull_request:
+    paths:
+      - 'services/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build & Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ control-plane, api-change-guardian, perf-capacity-optimizer, security-sentinel, cluster-maintenance-concierge ]
+    env:
+      IMAGE: ${{ matrix.service }}
+      REGISTRY: ${{ vars.DOCKER_REGISTRY || 'ghcr.io' }}
+      REPO: ${{ github.repository }}
+      IMAGE_TAG: ${{ github.sha }}
+      LATEST_TAG: latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GHCR (if using GHCR)
+        if: env.REGISTRY == 'ghcr.io'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Authenticate to Google Artifact Registry (optional)
+        if: env.REGISTRY != 'ghcr.io'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_WIF_SA }}
+      - name: Configure docker auth for Artifact Registry (optional)
+        if: env.REGISTRY != 'ghcr.io'
+        run: |
+          gcloud auth configure-docker $REGISTRY -q
+
+      - name: Prepare tags
+        id: prep
+        run: |
+          IMAGE_PATH="${REGISTRY}/${REPO#*/}/${IMAGE}"
+          echo "image_path=$IMAGE_PATH" >> $GITHUB_OUTPUT
+          echo "tag_sha=$IMAGE_PATH:${IMAGE_TAG}" >> $GITHUB_OUTPUT
+          echo "tag_latest=$IMAGE_PATH:${LATEST_TAG}" >> $GITHUB_OUTPUT
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: services/${{ matrix.service }}
+          push: true
+          provenance: true
+          tags: |
+            ${{ steps.prep.outputs.tag_sha }}
+            ${{ steps.prep.outputs.tag_latest }}
+
+      - name: Trivy scan (vuln)
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          image-ref: ${{ steps.prep.outputs.tag_sha }}
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Cosign install
+        uses: sigstore/cosign-installer@v3
+
+      - name: Cosign sign (keyless)
+        env:
+          COSIGN_EXPERIMENTAL: "true"
+        run: |
+          cosign sign ${{ steps.prep.outputs.tag_sha }}
+          cosign sign ${{ steps.prep.outputs.tag_latest }}
+
+      - name: Generate SBOM (syft)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          mkdir -p sbom
+          syft ${{ steps.prep.outputs.tag_sha }} -o spdx-json > sbom/${{ matrix.service }}-${{ github.sha }}.spdx.json
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ matrix.service }}-${{ github.sha }}
+          path: sbom/

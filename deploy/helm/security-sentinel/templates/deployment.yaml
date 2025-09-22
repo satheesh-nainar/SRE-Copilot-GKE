@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: security-sentinel
+  labels: { app: security-sentinel }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: security-sentinel }
+  template:
+    metadata:
+      labels: { app: security-sentinel }
+    spec:
+      serviceAccountName: {{ include "security-sentinel.serviceAccountName" . }}
+      containers:
+        - name: app
+          image: "{{ .Values.global.image.registry }}/{{ .Values.image.repository }}:{{ default .Values.image.tag .Values.global.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: TRIVY_SERVER_URL
+              value: "{{ .Values.config.trivyServerUrl }}"
+            - name: PORT
+              value: "8080"
+          ports:
+            - containerPort: 8080
+
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: policies
+              mountPath: /app/policies/allowed_exposures.yaml
+              subPath: allowed_exposures.yaml
+      volumes:
+        - name: policies
+          configMap:
+            name: security-sentinel-policies

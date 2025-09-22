@@ -1,0 +1,43 @@
+image:
+  repository: gcr.io/YOUR_PROJECT/cluster-maintenance-concierge
+  tag: v0.1.0
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  port: 8080
+rbac:
+  create: true
+  extraRules: []   # must be a list, not a string
+serviceMonitor:
+  enabled: true
+  interval: 30s
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+env:
+  PROJECT_ID: ''
+  LOCATION: ''
+  CLUSTER_NAME: ''
+  OPS_CONFIG_PATH: /config/ops.yaml
+  LOG_LEVEL: INFO
+nodeSelector: {}
+tolerations: []
+affinity: {}
+ingress:
+  enabled: false
+  className: ""         # e.g., "nginx"
+  annotations: {}       # map
+  hosts: []             # list of hostnames
+  path: /
+  pathType: Prefix
+  servicePort: 8080
+  tls: []               # e.g., [{ secretName: my-cert, hosts: [example.com] }]
+serviceAccount:
+  create: true
+  name: ''
+maintenance:
+  window: "Sat 02:00-04:00 IST"

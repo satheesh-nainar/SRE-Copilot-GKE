@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: security-sentinel-grafana-dashboards
+  labels:
+    grafana_dashboard: "1"
+data:
+  security_overview.json: |-
+{{ $.Files.Get "files/security_overview.json" | indent 4 }}
+  exposure_heatmap.json: |-
+{{ $.Files.Get "files/exposure_heatmap.json" | indent 4 }}

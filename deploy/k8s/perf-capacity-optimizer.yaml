@@ -1,0 +1,65 @@
+# Namespace-scoped example deployment without Helm
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: perf-capacity-optimizer
+  namespace: agent-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: perf-capacity-optimizer-read
+  namespace: agent-system
+subjects:
+  - kind: ServiceAccount
+    name: perf-capacity-optimizer
+    namespace: agent-system
+roleRef:
+  kind: ClusterRole
+  name: perf-capacity-optimizer-read
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: perf-capacity-optimizer-apply
+  namespace: agent-system
+subjects:
+  - kind: ServiceAccount
+    name: perf-capacity-optimizer
+    namespace: agent-system
+roleRef:
+  kind: ClusterRole
+  name: perf-capacity-optimizer-apply
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: perf-capacity-optimizer
+  namespace: agent-system
+  labels:
+    app: perf-capacity-optimizer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: perf-capacity-optimizer
+  template:
+    metadata:
+      labels:
+        app: perf-capacity-optimizer
+    spec:
+      serviceAccountName: perf-capacity-optimizer
+      containers:
+        - name: optimizer
+          image: ghcr.io/sre-copilot/perf-capacity-optimizer:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PROMETHEUS_URL
+              value: "http://kube-prometheus-stack-prometheus.monitoring:9090"
+            - name: NAMESPACES
+              value: "boutique"
+          ports:
+            - containerPort: 8080
+              name: http

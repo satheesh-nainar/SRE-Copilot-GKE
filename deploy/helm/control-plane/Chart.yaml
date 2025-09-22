@@ -1,0 +1,5 @@
+apiVersion: v2
+name: control-plane
+version: 0.1.1
+appVersion: 0.1.0
+description: control-plane service chart
